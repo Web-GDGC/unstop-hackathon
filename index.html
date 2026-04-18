@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Abroad Study Success Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f1a;
+      --surface: #13162b;
+      --surface2: #1a1e35;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --accent: #4f8ef7;
+      --accent2: #6c63ff;
+      --text: #e8eaf6;
+      --muted: #7b80a0;
+      --success: #3ecf8e;
+      --warning: #f0b429;
+      --danger: #f26464;
+      --info: #4f8ef7;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-top: 1rem;
+    }
+
+    header .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(79,142,247,0.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #e8eaf6 40%, #4f8ef7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .grid-2-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+
+    @media (max-width: 600px) {
+      .grid-3, .grid-2, .grid-2-3 { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-row input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--surface2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-row input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 6px rgba(79,142,247,0.5);
+    }
+
+    .slider-val {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 40px;
+      text-align: right;
+      color: var(--accent);
+    }
+
+    select {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    .predict-btn {
+      display: block;
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .predict-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .predict-btn:active { transform: scale(0.98); }
+
+    /* ---- Result ---- */
+    #result { display: none; margin-top: 1.5rem; }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+    }
+
+    .gauge-wrap { flex-shrink: 0; }
+
+    .gauge-svg { display: block; }
+
+    .result-info .verdict {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+
+    .result-info .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .probability-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* Factors */
+    .factors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) { .factors-grid { grid-template-columns: 1fr; } }
+
+    .factor-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .factor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .factor-name { font-size: 12px; color: var(--muted); }
+    .factor-pct { font-size: 13px; font-weight: 600; }
+
+    .factor-bar-bg {
+      height: 5px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .factor-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* Tips */
+    .tips-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .tips-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .tip:last-child { border-bottom: none; }
+
+    .tip-arrow {
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="badge">AI-powered predictor</div>
+    <h1>Abroad Study<br>Success Predictor</h1>
+    <p>Enter your academic profile and background to get a data-driven prediction of your chances of success in higher studies abroad.</p>
+  </header>
+
+  <!-- Academic -->
+  <div class="card">
+    <div class="card-title">Academic scores</div>
+    <div class="grid-3">
+      <div class="field">
+        <label>10th grade percentage</label>
+        <div class="slider-row">
+          <input type="range" id="tenth" min="40" max="100" step="1" value="75"
+            oninput="document.getElementById('tenth-v').textContent=this.value+'%'">
+          <span class="slider-val" id="tenth-v">75%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>12th grade percentage</label>
+        <div class="slider-row">
+          <input type="range" id="twelfth" min="40" max="100" step="1" value="75"
+            oninput="document.getElementById('twelfth-v').textContent=this.value+'%'">
+          <span class="slider-val" id="twelfth-v">75%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Average CGPA (out of 10)</label>
+        <div class="slider-row">
+          <input type="range" id="cgpa" min="4" max="10" step="0.1" value="7"
+            oninput="document.getElementById('cgpa-v').textContent=parseFloat(this.value).toFixed(1)">
+          <span class="slider-val" id="cgpa-v">7.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tests -->
+  <div class="card">
+    <div class="card-title">Entrance & language tests</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>GRE / GMAT score (0 = not taken)</label>
+        <div class="slider-row">
+          <input type="range" id="gre" min="0" max="340" step="1" value="0"
+            oninput="document.getElementById('gre-v').textContent=this.value==0?'N/A':this.value">
+          <span class="slider-val" id="gre-v">N/A</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>IELTS band / TOEFL equiv. (0 = none)</label>
+        <div class="slider-row">
+          <input type="range" id="lang" min="0" max="9" step="0.5" value="0"
+            oninput="document.getElementById('lang-v').textContent=this.value==0?'N/A':parseFloat(this.value).toFixed(1)">
+          <span class="slider-val" id="lang-v">N/A</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <div class="card">
+    <div class="card-title">Profile & background</div>
+    <div class="grid-2-3">
+      <div class="field">
+        <label>Research / publications</label>
+        <select id="research">
+          <option value="0">None</option>
+          <option value="1">1–2 papers / projects</option>
+          <option value="2">3+ papers / conferences</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Work / internship experience</label>
+        <select id="work">
+          <option value="0">None</option>
+          <option value="1">1–2 internships</option>
+          <option value="2">Full-time work experience</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Extracurriculars / leadership</label>
+        <select id="extra">
+          <option value="0">Minimal</option>
+          <option value="1">Some clubs / sports</option>
+          <option value="2">Leadership / awards</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>SOP / essay quality (self-rate)</label>
+        <select id="sop">
+          <option value="0">Weak / generic</option>
+          <option value="1">Average</option>
+          <option value="2">Strong & unique story</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Recommendation letters</label>
+        <select id="lor">
+          <option value="0">Generic / weak</option>
+          <option value="1">Good professors / managers</option>
+          <option value="2">Strong, specific LORs</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Target country tier</label>
+        <select id="country">
+          <option value="0">Competitive (USA / UK / Canada)</option>
+          <option value="1">Moderate (EU / Australia / NZ)</option>
+          <option value="2">Accessible (Asia / others)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <button class="predict-btn" onclick="predict()">Predict My Chances →</button>
+
+  <!-- Result -->
+  <div id="result">
+
+    <div class="result-top">
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" id="gauge-svg" width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+          <circle cx="55" cy="55" r="46" fill="none" id="gauge-arc"
+            stroke="#4f8ef7" stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="289"
+            stroke-dashoffset="289"
+            transform="rotate(-90 55 55)"
+            style="transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1), stroke 0.4s"/>
+          <text id="gauge-num" x="55" y="50" text-anchor="middle"
+            font-family="DM Serif Display, serif" font-size="24" fill="#e8eaf6">–</text>
+          <text x="55" y="66" text-anchor="middle"
+            font-family="DM Sans, sans-serif" font-size="10" fill="#7b80a0">out of 100</text>
+        </svg>
+      </div>
+      <div class="result-info">
+        <div class="verdict" id="verdict-text">–</div>
+        <div class="sub" id="verdict-sub">–</div>
+        <div class="probability-badge" id="prob-badge">–</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">Factor breakdown</div>
+      <div class="factors-grid" id="factors-grid"></div>
+    </div>
+
+    <div class="tips-card">
+      <div class="tips-title">Personalised recommendations</div>
+      <div id="tips-list"></div>
+    </div>
+
+  </div>
+
+  <footer>
+    This tool uses a heuristic weighted model and is for guidance only.<br>
+    Actual outcomes depend on specific universities, essays, and timing.
+  </footer>
+
+</div>
+
+<script>
+function predict() {
+  const tenth    = +document.getElementById('tenth').value;
+  const twelfth  = +document.getElementById('twelfth').value;
+  const cgpa     = +document.getElementById('cgpa').value;
+  const gre      = +document.getElementById('gre').value;
+  const lang     = +document.getElementById('lang').value;
+  const research = +document.getElementById('research').value;
+  const work     = +document.getElementById('work').value;
+  const extra    = +document.getElementById('extra').value;
+  const sop      = +document.getElementById('sop').value;
+  const lor      = +document.getElementById('lor').value;
+  const country  = +document.getElementById('country').value;
+
+  const factors = [];
+
+  // Academic (30%)
+  const acad = (tenth * 0.2 + twelfth * 0.35 + (cgpa / 10) * 100 * 0.45) / 100;
+  factors.push({ name: 'Academic record',      score: Math.round(acad * 100), weight: 0.30 });
+
+  // GRE (15%)
+  let greScore = gre === 0 ? 45 : gre >= 320 ? 95 : gre >= 310 ? 80 : gre >= 300 ? 65 : 50;
+  factors.push({ name: 'GRE / GMAT',           score: greScore, weight: 0.15 });
+
+  // Language (15%)
+  let langScore = lang === 0 ? 40 : lang >= 7.5 ? 95 : lang >= 7.0 ? 80 : lang >= 6.5 ? 65 : 50;
+  factors.push({ name: 'English proficiency',  score: langScore, weight: 0.15 });
+
+  // Research (15%)
+  factors.push({ name: 'Research & publications', score: [40,72,95][research], weight: 0.15 });
+
+  // Work (10%)
+  factors.push({ name: 'Work experience',      score: [40,68,90][work], weight: 0.10 });
+
+  // SOP (7%)
+  factors.push({ name: 'SOP quality',          score: [35,65,92][sop], weight: 0.07 });
+
+  // LOR (7%)
+  factors.push({ name: 'Letters of rec.',      score: [35,65,92][lor], weight: 0.07 });
+
+  // Extra (5%)  — not shown separately, blended into academic soft score
+  const extraScore = [35,65,88][extra];
+  factors.push({ name: 'Extracurriculars',     score: extraScore, weight: 0.05 });
+
+  // Country boost
+  const boost = [0, 5, 10][country];
+
+  let total = 0;
+  factors.forEach(f => total += f.score * f.weight);
+  total = Math.min(100, Math.round(total + boost));
+
+  // Verdict
+  let verdict, sub, color, badge, tips;
+  if (total >= 80) {
+    verdict = 'High chance of success';
+    sub     = 'Your profile is competitive — target top universities with confidence.';
+    color   = '#3ecf8e';
+    badge   = { text: 'Strong Profile', bg: 'rgba(62,207,142,0.15)', fg: '#3ecf8e' };
+    tips    = [
+      'Apply to reach schools — your numbers are in range.',
+      "Tailor each SOP to the program's research focus.",
+      'Build a balanced list: dream, target, and safe schools.',
+      'Connect with professors before applying if targeting research programs.'
+    ];
+  } else if (total >= 65) {
+    verdict = 'Good — likely to succeed';
+    sub     = 'Solid profile with a few areas worth strengthening before applying.';
+    color   = '#4f8ef7';
+    badge   = { text: 'Good Profile', bg: 'rgba(79,142,247,0.15)', fg: '#4f8ef7' };
+    tips    = [
+      'Boosting your GRE or IELTS score is high ROI.',
+      'Add one more internship or project before applying.',
+      'Apply to a balanced list across university tiers.',
+      'Strong LORs from professors can offset weaker areas.'
+    ];
+  } else if (total >= 50) {
+    verdict = 'Moderate — improvement needed';
+    sub     = 'Workable, but compensating with strong soft skills and right school choices is key.';
+    color   = '#f0b429';
+    badge   = { text: 'Needs Work', bg: 'rgba(240,180,41,0.15)', fg: '#f0b429' };
+    tips    = [
+      'A compelling SOP can offset weaker test scores significantly.',
+      'Consider EU/AUS universities with more flexible GPA cutoffs.',
+      'Build at least one solid work or research experience first.',
+      'Get LORs from people who can speak specifically to your abilities.'
+    ];
+  } else {
+    verdict = 'Challenging — significant gaps';
+    sub     = 'Profile needs major strengthening before applying abroad.';
+    color   = '#f26464';
+    badge   = { text: 'Needs Major Work', bg: 'rgba(242,100,100,0.15)', fg: '#f26464' };
+    tips    = [
+      'Retake GRE/IELTS to meet minimum eligibility thresholds.',
+      'Build at least 1 year of relevant work or research experience.',
+      'Consider a bridge diploma or foundation program abroad first.',
+      'Apply to countries with lower admissions barriers as a first step.'
+    ];
+  }
+
+  // Update gauge
+  const circumference = 2 * Math.PI * 46;
+  const offset = circumference - (total / 100) * circumference;
+  const arc = document.getElementById('gauge-arc');
+  arc.setAttribute('stroke-dasharray', circumference.toFixed(1));
+  arc.setAttribute('stroke-dashoffset', offset.toFixed(1));
+  arc.setAttribute('stroke', color);
+  document.getElementById('gauge-num').textContent = total;
+
+  document.getElementById('verdict-text').textContent = verdict;
+  document.getElementById('verdict-sub').textContent = sub;
+
+  const pb = document.getElementById('prob-badge');
+  pb.textContent = badge.text;
+  pb.style.background = badge.bg;
+  pb.style.color = badge.fg;
+
+  // Factor bars
+  const grid = document.getElementById('factors-grid');
+  grid.innerHTML = '';
+  factors.forEach(f => {
+    const pct = f.score;
+    const clr = pct >= 75 ? '#3ecf8e' : pct >= 55 ? '#4f8ef7' : pct >= 40 ? '#f0b429' : '#f26464';
+    grid.innerHTML += `
+      <div class="factor-item">
+        <div class="factor-header">
+          <span class="factor-name">${f.name}</span>
+          <span class="factor-pct" style="color:${clr}">${pct}%</span>
+        </div>
+        <div class="factor-bar-bg">
+          <div class="factor-bar" style="width:${pct}%;background:${clr}"></div>
+        </div>
+      </div>`;
+  });
+
+  // Tips
+  const tl = document.getElementById('tips-list');
+  tl.innerHTML = tips.map(t => `
+    <div class="tip">
+      <span class="tip-arrow">→</span>
+      <span>${t}</span>
+    </div>`).join('');
+
+  // Show
+  const res = document.getElementById('result');
+  res.style.display = 'block';
+  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+</script>
+</body>
+</html>
